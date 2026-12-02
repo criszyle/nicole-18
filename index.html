@@ -85,6 +85,8 @@ footer{padding:40px 28px 64px;text-align:center;font:italic 20px var(--serif)}
 .pc p{font:italic 17px/1.35 var(--serif)}.pc small{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--rose);margin-top:10px}
 .pm{position:absolute;top:10px;right:12px;font:italic 11px var(--serif);color:var(--rose);border:1px solid var(--rose);padding:0 6px;transform:rotate(-6deg);opacity:.85}
 .pc.new{animation:up 1s both}
+.seg button{flex:1;margin:0;position:relative;overflow:hidden;text-align:center;border:1px solid var(--taupe);background:transparent;padding:14px 0;min-height:48px;color:var(--ink);font:400 10px var(--sans);letter-spacing:.28em;text-transform:uppercase;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.seg button.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
 .wempty{flex:none;width:100%;text-align:center;padding:38px 12px;border:1px solid rgba(198,183,166,.6);font-size:17px}
 #stage{position:relative}
 #f.fade{opacity:0;pointer-events:none;transition:opacity .6s}
@@ -135,28 +137,21 @@ footer{padding:40px 28px 64px;text-align:center;font:italic 20px var(--serif)}
 </div></section>
 
 <section class="s"><div class="rv">
-<div class="num">iv.</div><div class="caps">A Quiet Moment</div><h2>Make a Wish</h2>
-<button class="cand" id="cand" type="button" aria-label="Tap the flame to make a wish for Nicole"><span class="glow"></span><span class="flame"></span><span class="smoke"></span><span class="wick"></span><span class="cbody"></span></button>
-<div class="wb"><p class="note" id="cp" style="font-size:16px">Tap the flame to make a wish for Nicole</p>
-<p class="note" id="wn">Thank you so much for your reply! I can’t wait to celebrate this special night with you on December 22.</p></div>
-</div></section>
-
-<section class="s"><div class="rv">
-<div class="num">v.</div><div class="caps">Kindly Reply</div><h2>RSVP</h2>
+<div class="num">iv.</div><div class="caps">Kindly Reply</div><h2>RSVP</h2>
 <p class="note">A note for Nicole</p>
 <div class="caps wcount"><span id="wc">0</span> Wishes Sealed for Nicole</div>
 <div class="wall" id="wall"></div>
 <div id="stage">
-<form id="f" method="post" action="https://google.com" target="hidden_confirm">
+<form id="f" action="https://docs.google.com/forms/d/e/1FAIpQLScn947u6CHJj_oYPQZOnOWG8EWE8Av1ZfJ9xLj3QRX5lH0whA/formResponse" method="POST" target="hidden_iframe" onsubmit="window.rsvpSubmitted = true;">
 <label for="gn">Guest Name</label><input type="text" id="gn" name="entry.2056333423" required autocomplete="name">
 <div class="lb">Attendance</div>
-<div class="seg"><label><input type="radio" name="entry.136208950" value="Attending" checked>Attending</label><label><input type="radio" name="entry.136208950" value="Regrets">Regrets</label></div>
+<input type="hidden" id="att" name="entry.136208950" value="Attending"><div class="seg" id="seg"><button type="button" class="on" data-v="Attending">Attending</button><button type="button" data-v="Regrets">Regrets</button></div>
 <label for="sc">Seat Count</label><input type="number" id="sc" name="entry.1332305037" min="1" max="10" value="1" inputmode="numeric">
 <label for="msg">Leave a Note for Nicole</label><textarea id="msg" name="entry.648542704" placeholder="Wishes, memories, a little blessing…"></textarea>
 <div style="text-align:center;margin-top:30px"><button class="btn" type="submit">Send Reply</button></div>
 </form>
 <div id="thx"><div class="caps">Reply received</div><h3 id="th">Thank you</h3><p class="note">We can’t wait to celebrate with you.</p></div>
-</div><iframe name="hidden_confirm" style="display:none;" title="hidden"></iframe>
+</div><iframe name="hidden_iframe" id="hidden_iframe" style="display:none;" onload="if(window.rsvpSubmitted){showThankYou();}" title="hidden"></iframe>
 </div></section>
 <footer>With love, Nicole &amp; family</footer>
 </main>
@@ -169,7 +164,7 @@ function tick(){let d=Math.max(0,T-Date.now())/1000;
  [Math.floor(d/86400),Math.floor(d%86400/3600),Math.floor(d%3600/60),Math.floor(d%60)].forEach((v,i)=>cd[i].textContent=String(v).padStart(2,'0'))}
 tick();setInterval(tick,1000);
 function fx(el){el.classList.remove('sh','fl');void el.offsetWidth;el.classList.add('sh','fl');setTimeout(()=>el.classList.remove('fl'),600)}
-document.addEventListener('click',e=>{const b=e.target.closest('.btn,.tabs button,.seg label');if(b)fx(b)});
+document.addEventListener('click',e=>{const b=e.target.closest('.btn,.tabs button,.seg button');if(b)fx(b)});
 ['#F2E8D8','#C8B9A8','#DEC7AE','#FAF6EC'].forEach(c=>{
  const b=document.createElement('button');b.setAttribute('aria-label','Warm neutral swatch');b.innerHTML=`<i style="background:${c}"></i>`;
  b.onclick=()=>{b.classList.add('fl');fx(b.querySelector('i'));setTimeout(()=>b.classList.remove('fl'),700)};
@@ -197,12 +192,12 @@ new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(wall);
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)(function d(){
  if(vis){if(Date.now()<pause)acc=wall.scrollLeft;else{const m=wall.scrollWidth-wall.clientWidth;acc+=.3*dir;if(acc>=m||acc<=0)dir=-dir;acc=Math.max(0,Math.min(m,acc));wall.scrollLeft=acc}}
  requestAnimationFrame(d)})();
-// make-a-wish candle
-const cand=document.getElementById('cand');
-cand.onclick=()=>{if(cand.classList.contains('out'))return;cand.classList.add('out');document.getElementById('cp').classList.add('hid');document.getElementById('wn').classList.add('show')};
 // RSVP submit: native POST to hidden iframe + fold-and-seal animation into the wall
 const f=document.getElementById('f'),stage=document.getElementById('stage');let sent=0;
-f.addEventListener('submit',()=>{
+window.rsvpSubmitted=false;
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{document.getElementById('att').value=b.dataset.v;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b))});
+// runs when the hidden iframe finishes loading after the native POST
+function showThankYou(){
  if(sent)return;sent=1;
  const g=id=>document.getElementById(id).value.trim(),n=g('gn')||'A dear guest',note=g('msg')||'Can’t wait to celebrate with you!';
  f.classList.add('fade');
@@ -220,7 +215,7 @@ f.addEventListener('submit',()=>{
   document.getElementById('th').textContent=`Thank you, ${n}`;f.classList.add('gone');
   document.getElementById('thx').classList.add('show');
   setTimeout(()=>document.getElementById('thx').scrollIntoView({behavior:'smooth',block:'center'}),400)},2750);
-});
+}
 // silk petals & pollen
 (()=>{const c=document.getElementById('cv'),x=c.getContext('2d');let W,H,P=[];
  const rs=()=>{const r=devicePixelRatio||1;c.width=innerWidth*r;c.height=innerHeight*r;x.setTransform(r,0,0,r,0,0);W=innerWidth;H=innerHeight};
